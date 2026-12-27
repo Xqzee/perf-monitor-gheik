@@ -1,0 +1,49 @@
+[package]
+name = "perf_monitor"
+version = "0.1.0"
+edition = "2021"
+description = "Lightweight always-on-top performance overlay for Windows (egui/glow + PresentMon)"
+license = "MIT"
+readme = "README.md"
+keywords = ["overlay", "performance", "monitor", "fps", "presentmon"]
+categories = ["gui", "os::windows"]
+
+[dependencies]
+# GUI: egui/eframe with the OpenGL (glow) backend only. Default features (wgpu, x11, wayland, ...) are disabled.
+# Built-in egui fonts are disabled too: the overlay loads Segoe UI / Consolas from C:\Windows\Fonts
+# (smaller memory footprint, native look, full Cyrillic support).
+eframe = { version = "0.38", default-features = false, features = ["glow"] }
+# CPU / RAM / CPU model / per-core load
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+# WMI: GPU engine utilisation, VRAM usage, CPU thermal zone
+wmi = { version = "0.18", default-features = false }
+# NVIDIA GPU telemetry (util, VRAM, clocks, temperature); falls back to WMI when no NVIDIA GPU/driver is present
+nvml-wrapper = "0.13"
+# Win32 API: DXGI adapter enumeration, window management, power info, job objects, console
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Console",
+    "Win32_System_JobObjects",
+    "Win32_Security",
+    "Win32_System_Power",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+# Access the raw Win32 HWND of the eframe window (window dragging / snapping / resizing)
+raw-window-handle = "0.6"
+# Ctrl+C / console close handling
+ctrlc = { version = "3.5", features = ["termination"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[build-dependencies]
+winresource = "0.1.34"

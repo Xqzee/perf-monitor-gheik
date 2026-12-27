@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry and build cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release
+        run: cargo build --release --locked
+
+      - name: Install PresentMon
+        shell: powershell
+        run: .\install.ps1
+
+      - name: Package
+        shell: powershell
+        run: |
+          $stage = "dist\perf-monitor-windows-x64"
+          New-Item -ItemType Directory -Force -Path $stage, "$stage\bin" | Out-Null
+          Copy-Item target\release\perf_monitor.exe $stage\
+          Copy-Item bin\PresentMon.exe "$stage\bin\"
+          if (Test-Path bin\PresentMon.version.txt) {
+            Copy-Item bin\PresentMon.version.txt "$stage\bin\"
+          }
+          Copy-Item README.md, LICENSE, create-shortcut.ps1 $stage\
+          Compress-Archive -Path "$stage\*" -DestinationPath "dist\perf-monitor-windows-x64.zip" -Force
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-monitor-windows-x64
+          path: dist/perf-monitor-windows-x64.zip
+          if-no-files-found: error

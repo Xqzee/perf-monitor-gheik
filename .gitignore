@@ -1,0 +1,15 @@
+# Rust build output and release staging
+/target
+/dist
+
+# PresentMon downloaded by install.ps1 (bin\PresentMon.exe, bin\PresentMon.version.txt)
+/bin
+
+# Shortcuts and IDE folders
+*.lnk
+.vscode/
+.idea/
+
+# Crash dumps and logs
+*.pdb
+*.log
